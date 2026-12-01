@@ -1,7 +1,6 @@
-
 import "./App.css";
 import profilePhoto from "./assets/roshan-profile.png";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 
 // REUSABLE SCROLL REVEAL HOOK
 function useReveal() {
@@ -33,10 +32,49 @@ function useReveal() {
 }
 
 function App() {
+  const [activeSection, setActiveSection] = useState("work");
+
   // REVEAL REFERENCES
   const projectsRef = useReveal();
   const aboutRef = useReveal();
   const contactRef = useReveal();
+
+  // ACTIVE NAVBAR SECTION TRACKING
+  useEffect(() => {
+    const sections = [
+      { id: "work", element: projectsRef.current },
+      { id: "about", element: aboutRef.current },
+      { id: "contact", element: contactRef.current },
+    ];
+
+    const updateActiveSection = () => {
+      const scrollPosition = window.scrollY + 150;
+      let currentSection = "work";
+
+      sections.forEach(({ id, element }) => {
+        if (!element) return;
+
+        const sectionTop =
+          element.getBoundingClientRect().top + window.scrollY;
+
+        if (sectionTop <= scrollPosition) {
+          currentSection = id;
+        }
+      });
+
+      setActiveSection(currentSection);
+    };
+
+    updateActiveSection();
+
+    window.addEventListener("scroll", updateActiveSection, {
+      passive: true,
+    });
+
+    return () => {
+      window.removeEventListener("scroll", updateActiveSection);
+    };
+  }, [projectsRef, aboutRef, contactRef]);
 
   return (
     <div className="portfolio">
@@ -47,9 +85,26 @@ function App() {
         </a>
 
         <div className="nav-links">
-          <a href="#work">Work</a>
-          <a href="#about">About</a>
-          <a href="#contact">Contact</a>
+          <a
+            href="#work"
+            className={activeSection === "work" ? "active" : ""}
+          >
+            Work
+          </a>
+
+          <a
+            href="#about"
+            className={activeSection === "about" ? "active" : ""}
+          >
+            About
+          </a>
+
+          <a
+            href="#contact"
+            className={activeSection === "contact" ? "active" : ""}
+          >
+            Contact
+          </a>
         </div>
 
         <a href="#contact" className="nav-button">
